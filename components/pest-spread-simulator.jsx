@@ -94,6 +94,11 @@ const T = {
       infPct<35?"Alert. Pests are spreading. Please spray pesticide soon.":
       infPct<60?"Danger! Pests spreading fast. Spray your field immediately!":
       "Emergency! Most of your field is infected. Call the agriculture officer immediately!",
+    timeToTitle:"Time to Spread",
+    timeToCritical:"Steps to Critical (60%)",
+    timeToComplete:"Steps to Complete (100%)",
+    timeNotReached:"Not reached yet",
+    stepsUnit:"steps",
   },
   hi: {
     appName:"एग्रोवॉच",subtitle:"कीट प्रसार मॉडलिंग प्रणाली",
@@ -172,12 +177,17 @@ const T = {
         infPct<60?"🔴 तुरंत पूरे खेत में छिड़काव करें!":
         "☠️ आपातकाल: अभी कृषि अधिकारी को बुलाएं!"
       }\n\n_AgroWatch द्वारा भेजा गया_`,
-    voiceMsg:(risk,infPct)=>
+voiceMsg:(risk,infPct)=>
       infPct<5?"आपका खेत सुरक्षित है। कोई कीट नहीं।":
-      infPct<15?"चेतावनी। खेत में कुछ कीट दिखे हैं। ध्यान �����े देखें।":
+      infPct<15?"चेतावनी। खेत में कुछ कीट दिखे हैं। ध्यान से देखें।":
       infPct<35?"सावधान। कीट फैल रहे हैं। जल्दी कीटनाशक छिड़कें।":
       infPct<60?"खतरा! कीट तेजी से फैल रहे हैं। अभी छिड़काव करें!":
       "आपातकाल! खेत का बड़ा हिस्सा संक्रमित है। कृषि अधिकारी को तुरंत बुलाएं!",
+    timeToTitle:"फैलाव का समय",
+    timeToCritical:"गंभीर (60%) तक चरण",
+    timeToComplete:"पूर्ण (100%) तक चरण",
+    timeNotReached:"अभी तक नहीं पहुंचा",
+    stepsUnit:"चरण",
   },
   te: {
     appName:"అగ్రోవాచ్",subtitle:"తెగులు వ్యాప్తి నమూనా వ్యవస్థ",
@@ -262,6 +272,11 @@ const T = {
       infPct<35?"అప్రమత్తం. తెగుళ్ళు వ్యాపిస్తున్నాయి. త్వరగా పురుగుమందు చల్లండి.":
       infPct<60?"ప్రమాదం! తెగుళ్ళు వేగంగా వ్యాపిస్తున్నాయి. ఇప్పుడే చల్లండి!":
       "అత్యవసరం! పొలంలో చాలా భాగం సోకింది. వ్యవసాయ అధికారిని వెంటనే పిలవండి!",
+    timeToTitle:"వ్యాప్తి సమయం",
+    timeToCritical:"విషమ (60%) వరకు దశలు",
+    timeToComplete:"పూర్తి (100%) వరకు దశలు",
+    timeNotReached:"ఇంకా చేరుకోలేదు",
+    stepsUnit:"దశలు",
   },
 };
 
@@ -323,6 +338,8 @@ export default function App(){
   const[whatsappMsg,setWhatsappMsg]=useState("");
   const[showWA,setShowWA]=useState(false);
   const[lastVoiceRisk,setLastVoiceRisk]=useState("");
+  const[criticalStep,setCriticalStep]=useState(null);
+  const[completeStep,setCompleteStep]=useState(null);
 
   const canvasRef=useRef(null);
   const intervalRef=useRef(null);
@@ -413,6 +430,16 @@ export default function App(){
     if(running&&(riskKey==="HIGH"||riskKey==="CRITICAL"))speakAlert(riskKey,affectedPct);
   },[riskKey,running,speakAlert,affectedPct]);
 
+  /* track time to critical and complete infection */
+  useEffect(()=>{
+    if(running&&affectedPct>=60&&criticalStep===null){
+      setCriticalStep(step);
+    }
+    if(running&&affectedPct>=100&&completeStep===null){
+      setCompleteStep(step);
+    }
+  },[running,affectedPct,step,criticalStep,completeStep]);
+
   /* paint */
   const paint=useCallback((e)=>{
     const cv=canvasRef.current;const rect=cv.getBoundingClientRect();
@@ -428,10 +455,11 @@ export default function App(){
     });
   },[paintMode]);
 
-  const reset=()=>{
-    setRunning(false);clearInterval(intervalRef.current);
-    const g=mkGrid();setGrid(g);setStep(0);stepRef.current=0;
-    setHistory([]);setStats(computeStats(g));logRef.current=[];setLastVoiceRisk("");
+const reset=()=>{
+  setRunning(false);clearInterval(intervalRef.current);
+  const g=mkGrid();setGrid(g);setStep(0);stepRef.current=0;
+  setHistory([]);setStats(computeStats(g));logRef.current=[];setLastVoiceRisk("");
+  setCriticalStep(null);setCompleteStep(null);
   };
 
   const handleWhatsApp=()=>{
@@ -491,6 +519,34 @@ export default function App(){
               </div>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* Time to spread card */}
+      <div style={card}>
+        <div style={cardHd("#f59e0b")}>
+          <span style={{fontSize:14}}>⏱️</span>
+          <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,fontWeight:600,color:"#f59e0b",letterSpacing:"1px",textTransform:"uppercase"}}>{t.timeToTitle}</span>
+        </div>
+        <div style={{padding:"14px 16px",display:"flex",flexDirection:"column",gap:10}}>
+          <div style={{display:"flex",alignItems:"center",gap:10,background:"#fef3c7",borderRadius:10,padding:"10px 12px"}}>
+            <span style={{fontSize:20}}>🔴</span>
+            <div style={{flex:1}}>
+              <div style={{fontSize:10,color:"#92400e",fontWeight:500}}>{t.timeToCritical}</div>
+              <div style={{fontSize:16,fontWeight:800,color:"#d97706",lineHeight:1.2}}>
+                {criticalStep!==null?`${criticalStep} ${t.stepsUnit}`:t.timeNotReached}
+              </div>
+            </div>
+          </div>
+          <div style={{display:"flex",alignItems:"center",gap:10,background:"#fee2e2",borderRadius:10,padding:"10px 12px"}}>
+            <span style={{fontSize:20}}>☠️</span>
+            <div style={{flex:1}}>
+              <div style={{fontSize:10,color:"#991b1b",fontWeight:500}}>{t.timeToComplete}</div>
+              <div style={{fontSize:16,fontWeight:800,color:"#dc2626",lineHeight:1.2}}>
+                {completeStep!==null?`${completeStep} ${t.stepsUnit}`:t.timeNotReached}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -636,6 +692,26 @@ export default function App(){
           <div style={{display:"flex",justifyContent:"space-between",marginTop:4}}>
             <span style={{fontSize:9,color:"#9ca3af",fontFamily:"'DM Mono',monospace"}}>{t.safe}</span>
             <span style={{fontSize:9,color:"#9ca3af",fontFamily:"'DM Mono',monospace"}}>{t.critical}</span>
+          </div>
+        </div>
+      </div>
+      <div style={card}>
+        <div style={cardHd("#f59e0b")}>
+          <span style={{fontSize:14}}>⏱️</span>
+          <span style={{fontFamily:"'DM Mono',monospace",fontSize:10,fontWeight:600,color:"#f59e0b",letterSpacing:"1px",textTransform:"uppercase"}}>{t.timeToTitle}</span>
+        </div>
+        <div style={{padding:"12px 14px",display:"flex",flexDirection:"column",gap:8}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <span style={{fontSize:10,color:"#6b7280",fontWeight:500}}>{t.timeToCritical}</span>
+            <span style={{fontFamily:"'DM Mono',monospace",fontSize:11,fontWeight:700,color:"#d97706"}}>
+              {criticalStep!==null?`${criticalStep}`:"-"}
+            </span>
+          </div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <span style={{fontSize:10,color:"#6b7280",fontWeight:500}}>{t.timeToComplete}</span>
+            <span style={{fontFamily:"'DM Mono',monospace",fontSize:11,fontWeight:700,color:"#dc2626"}}>
+              {completeStep!==null?`${completeStep}`:"-"}
+            </span>
           </div>
         </div>
       </div>
