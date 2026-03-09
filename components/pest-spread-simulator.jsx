@@ -30,13 +30,13 @@ const T = {
     noEvents: "No events recorded yet.\nStart the simulation to generate data.",
     logEntry: (s,n,w,h,d)=>`[Step ${String(s).padStart(4,"0")}]  +${n} cells infected  |  Wind: ${w}  |  Humidity: ${h}%  |  Density: ${d}%`,
     risks:[
-      {lv:"MINIMAL",range:"0–5%",desc:"No intervention needed"},
+      {lv:"SAFE",range:"0–5%",desc:"No intervention needed"},
       {lv:"LOW",range:"5–15%",desc:"Monitor field closely"},
       {lv:"MODERATE",range:"15–35%",desc:"Apply targeted pesticide"},
       {lv:"HIGH",range:"35–60%",desc:"Emergency response required"},
       {lv:"CRITICAL",range:">60%",desc:"Crop loss imminent"},
     ],
-    riskLabels:{MINIMAL:"MINIMAL",LOW:"LOW",MODERATE:"MODERATE",HIGH:"HIGH",CRITICAL:"CRITICAL"},
+    riskLabels:{SAFE:"SAFE",LOW:"LOW",MODERATE:"MODERATE",HIGH:"HIGH",CRITICAL:"CRITICAL"},
     windLabel:(l)=>`${l} Wind`,
     modelSections:[
       {title:"Grid Architecture",rows:[["Grid size","45×45 cells"],["Neighbourhood","Moore 8-cell"],["Cell states","Healthy·Infected·Active·Dead·Barrier"],["Infection age","5 steps→Active, 10→Dead"]]},
@@ -52,7 +52,7 @@ const T = {
       ["Initial infection logic","Click/drag outbreaks"],
       ["Environmental simulation","Wind·Humidity·Density sliders"],
       ["Spread probability model","Stochastic Moore-neighbourhood CA"],
-      ["Risk classification","Minimal→Low→Moderate→High→Critical"],
+      ["Risk classification","Safe→Low→Moderate→High→Critical"],
       ["Barrier/firebreak tool","Barrier paint mode"],
       ["Model explanation","Model Info tab"],
     ],
@@ -126,7 +126,7 @@ const T = {
       {lv:"उच्च",range:"35–60%",desc:"आपातकालीन प्रतिक्रिया आवश्यक"},
       {lv:"गंभीर",range:">60%",desc:"फसल हानि आसन्न"},
     ],
-    riskLabels:{MINIMAL:"न्यूनतम",LOW:"कम",MODERATE:"मध्यम",HIGH:"उच्च",CRITICAL:"गंभीर"},
+    riskLabels:{SAFE:"सुरक्षित",LOW:"कम",MODERATE:"मध्यम",HIGH:"उच्च",CRITICAL:"गंभीर"},
     windLabel:(l)=>`${l} हवा`,
     modelSections:[
       {title:"ग्रिड संरचना",rows:[["ग्रिड आकार","45×45 कोशिकाएं"],["पड़ोस","मूर 8-कोशिका"],["अवस्थाएं","स्वस्थ·संक्रमित·सक्रिय·मृत"],["आयु","5→सक्रिय, 10→मृत"]]},
@@ -174,7 +174,7 @@ const T = {
       }\n\n_AgroWatch द्वारा भेजा गया_`,
     voiceMsg:(risk,infPct)=>
       infPct<5?"आपका खेत सुरक्षित है। कोई कीट नहीं।":
-      infPct<15?"चेतावनी। खेत में कुछ कीट दिखे हैं। ध्यान ���े देखें।":
+      infPct<15?"चेतावनी। खेत में कुछ कीट दिखे हैं। ध्यान �����े देखें।":
       infPct<35?"सावधान। कीट फैल रहे हैं। जल्दी कीटनाशक छिड़कें।":
       infPct<60?"खतरा! कीट तेजी से फैल रहे हैं। अभी छिड़काव करें!":
       "आपातकाल! खेत का बड़ा हिस्सा संक्रमित है। कृषि अधिकारी को तुरंत बुलाएं!",
@@ -210,7 +210,7 @@ const T = {
       {lv:"అధికం",range:"35–60%",desc:"అత్యవసర స్పందన అవసరం"},
       {lv:"విషమం",range:">60%",desc:"పంట నష్టం ముంచుకొస్తోంది"},
     ],
-    riskLabels:{MINIMAL:"కనిష్టం",LOW:"తక్కువ",MODERATE:"మధ్యస్థం",HIGH:"అధికం",CRITICAL:"విషమం"},
+    riskLabels:{SAFE:"సురక్షితం",LOW:"తక్కువ",MODERATE:"మధ్యస్థం",HIGH:"అధికం",CRITICAL:"విషమం"},
     windLabel:(l)=>`${l} గాలి`,
     modelSections:[
       {title:"గ్రిడ్ నిర్మాణం",rows:[["గ్రిడ్ పరిమాణం","45×45 కణాలు"],["పొరుగు","మూర్ 8-కణం"],["స్థితులు","ఆరోగ్యకరమైన·సోకింది·చురుకైన·మృతమైన"],["వయస్సు","5→చురుకైన, 10→మృతమైన"]]},
@@ -332,14 +332,14 @@ export default function App(){
 
   /* derived */
   const total=GRID*GRID-stats.empty;
-  const infPct=total>0?((stats.infected+stats.active)/total*100):0;
+  const affectedPct=total>0?((stats.infected+stats.active+stats.dead)/total*100):0;
   const deadPct=total>0?(stats.dead/total*100):0;
-  const riskKey=infPct<5?"MINIMAL":infPct<15?"LOW":infPct<35?"MODERATE":infPct<60?"HIGH":"CRITICAL";
+  const riskKey=affectedPct<5?"SAFE":affectedPct<15?"LOW":affectedPct<35?"MODERATE":affectedPct<60?"HIGH":"CRITICAL";
   const riskLabel=t.riskLabels[riskKey];
-  const riskHue=infPct<5?142:infPct<15?100:infPct<35?38:infPct<60?20:0;
+  const riskHue=affectedPct<5?142:affectedPct<15?100:affectedPct<35?38:affectedPct<60?20:0;
   const riskCol=`hsl(${riskHue},70%,48%)`;
   const riskBg=`hsl(${riskHue},80%,95%)`;
-  const farmerMsg=infPct<5?t.farmerSafe:infPct<15?t.farmerLow:infPct<35?t.farmerMod:infPct<60?t.farmerHigh:t.farmerCrit;
+  const farmerMsg=affectedPct<5?t.farmerSafe:affectedPct<15?t.farmerLow:affectedPct<35?t.farmerMod:affectedPct<60?t.farmerHigh:t.farmerCrit;
 
   /* ── Draw ── */
   const draw=useCallback((g)=>{
@@ -410,8 +410,8 @@ export default function App(){
 
   /* voice trigger on risk change */
   useEffect(()=>{
-    if(running&&(riskKey==="HIGH"||riskKey==="CRITICAL"))speakAlert(riskKey,infPct);
-  },[riskKey,running,speakAlert,infPct]);
+    if(running&&(riskKey==="HIGH"||riskKey==="CRITICAL"))speakAlert(riskKey,affectedPct);
+  },[riskKey,running,speakAlert,affectedPct]);
 
   /* paint */
   const paint=useCallback((e)=>{
@@ -435,7 +435,7 @@ export default function App(){
   };
 
   const handleWhatsApp=()=>{
-    const msg=t.farmerAlertMsg(riskLabel,infPct,step);
+    const msg=t.farmerAlertMsg(riskLabel,affectedPct,step);
     setWhatsappMsg(msg);setShowWA(true);
   };
 
@@ -464,7 +464,7 @@ export default function App(){
       <div style={{...card,border:`2px solid ${riskCol}55`}}>
         <div style={{background:riskBg,padding:"18px 16px",textAlign:"center"}}>
           <div style={{fontSize:36,marginBottom:6}}>
-            {infPct<5?"🟢":infPct<15?"🟡":infPct<35?"🟠":infPct<60?"🔴":"☠️"}
+            {affectedPct<5?"🟢":affectedPct<15?"🟡":affectedPct<35?"🟠":affectedPct<60?"🔴":"☠️"}
           </div>
           <div style={{fontSize:20,fontWeight:800,color:riskCol,marginBottom:6}}>{riskLabel}</div>
           <div style={{fontSize:13,color:"#374151",lineHeight:1.5,fontWeight:500}}>{farmerMsg}</div>
@@ -570,7 +570,7 @@ export default function App(){
             style={{width:"100%",background:"linear-gradient(135deg,#25d366,#128c7e)",color:"white",border:"none",borderRadius:12,padding:"12px",fontSize:13,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:8,boxShadow:"0 4px 16px rgba(37,211,102,0.35)"}}>
             <span style={{fontSize:18}}>💬</span> {t.farmerAlertBtn}
           </button>
-          <button onClick={()=>speakAlert(riskKey,infPct)}
+          <button onClick={()=>speakAlert(riskKey,affectedPct)}
             style={{width:"100%",marginTop:8,background:"linear-gradient(135deg,#818cf8,#6366f1)",color:"white",border:"none",borderRadius:12,padding:"12px",fontSize:13,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:8,boxShadow:"0 4px 16px rgba(99,102,241,0.3)"}}>
             <span style={{fontSize:18}}>🔊</span> {lang==="hi"?"आवाज़ अलर्ट":lang==="te"?"వాయిస్ అలర్ట్":"Voice Alert"}
           </button>
@@ -606,7 +606,7 @@ export default function App(){
         <div style={{padding:"12px 14px",display:"flex",flexDirection:"column",gap:10}}>
           {[
             {lbl:t.healthy,val:stats.healthy,col:"#34d399",pct:total>0?stats.healthy/total:1},
-            {lbl:t.infected,val:stats.infected+stats.active,col:"#fb923c",pct:infPct/100},
+            {lbl:t.infected,val:stats.infected+stats.active,col:"#fb923c",pct:(stats.infected+stats.active)/(total||1)},
             {lbl:t.dead,val:stats.dead,col:"#f87171",pct:deadPct/100},
             {lbl:t.barriers,val:stats.empty,col:"#a5b4fc",pct:stats.empty/(GRID*GRID)},
           ].map(({lbl,val,col,pct})=>(
@@ -629,9 +629,9 @@ export default function App(){
         </div>
         <div style={{padding:"14px"}}>
           <div style={{fontSize:22,fontWeight:700,color:riskCol,marginBottom:4}}>{riskLabel}</div>
-          <div style={{fontSize:11,color:"#6b7280",marginBottom:10}}>{infPct.toFixed(1)}{t.compromised}</div>
+          <div style={{fontSize:11,color:"#6b7280",marginBottom:10}}>{affectedPct.toFixed(1)}{t.compromised}</div>
           <div style={{height:6,background:"#f1f5f9",borderRadius:3,overflow:"hidden"}}>
-            <div style={{height:"100%",borderRadius:3,transition:"width .5s ease",width:`${Math.min(infPct,100)}%`,background:`linear-gradient(90deg,#34d399,${riskCol})`}}/>
+            <div style={{height:"100%",borderRadius:3,transition:"width .5s ease",width:`${Math.min(affectedPct,100)}%`,background:`linear-gradient(90deg,#34d399,${riskCol})`}}/>
           </div>
           <div style={{display:"flex",justifyContent:"space-between",marginTop:4}}>
             <span style={{fontSize:9,color:"#9ca3af",fontFamily:"'DM Mono',monospace"}}>{t.safe}</span>
@@ -865,13 +865,13 @@ export default function App(){
             <div className="fade">
               {/* Big farmer status banner */}
               <div style={{background:riskBg,border:`2px solid ${riskCol}44`,borderRadius:16,padding:"18px 24px",marginBottom:16,display:"flex",alignItems:"center",gap:16,animation:(riskKey==="HIGH"||riskKey==="CRITICAL")?"shake 0.6s ease":"none"}}>
-                <div style={{fontSize:48}}>{infPct<5?"🟢":infPct<15?"🟡":infPct<35?"🟠":infPct<60?"🔴":"☠️"}</div>
+                <div style={{fontSize:48}}>{affectedPct<5?"🟢":affectedPct<15?"🟡":affectedPct<35?"🟠":affectedPct<60?"🔴":"☠️"}</div>
                 <div style={{flex:1}}>
                   <div style={{fontSize:11,color:riskCol,fontWeight:700,letterSpacing:"2px",textTransform:"uppercase",marginBottom:4}}>{t.farmerTitle}</div>
                   <div style={{fontSize:16,fontWeight:800,color:"#1e1b4b",lineHeight:1.4}}>{farmerMsg}</div>
                 </div>
                 <div style={{textAlign:"center",background:"white",borderRadius:12,padding:"10px 16px",boxShadow:"0 2px 12px rgba(0,0,0,0.07)"}}>
-                  <div style={{fontSize:26,fontWeight:900,color:riskCol}}>{infPct.toFixed(0)}%</div>
+                  <div style={{fontSize:26,fontWeight:900,color:riskCol}}>{affectedPct.toFixed(0)}%</div>
                   <div style={{fontSize:10,color:"#6b7280",fontWeight:600}}>{lang==="hi"?"प्रभावित":lang==="te"?"ప్రభావితం":"Affected"}</div>
                 </div>
               </div>
