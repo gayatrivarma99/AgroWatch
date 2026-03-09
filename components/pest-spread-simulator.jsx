@@ -174,7 +174,7 @@ const T = {
       }\n\n_AgroWatch द्वारा भेजा गया_`,
     voiceMsg:(risk,infPct)=>
       infPct<5?"आपका खेत सुरक्षित है। कोई कीट नहीं।":
-      infPct<15?"चेतावनी। खेत में कुछ कीट दिखे हैं। ध्यान से देखें।":
+      infPct<15?"चेतावनी। खेत में कुछ कीट दिखे हैं। ध्यान ���े देखें।":
       infPct<35?"सावधान। कीट फैल रहे हैं। जल्दी कीटनाशक छिड़कें।":
       infPct<60?"खतरा! कीट तेजी से फैल रहे हैं। अभी छिड़काव करें!":
       "आपातकाल! खेत का बड़ा हिस्सा संक्रमित है। कृषि अधिकारी को तुरंत बुलाएं!",
@@ -739,7 +739,7 @@ export default function App(){
                 background:active?bg:"transparent",border:`1px solid ${active?col+"44":"transparent"}`,transition:"all .3s"}}>
                 <div style={{width:8,height:8,borderRadius:"50%",background:col,flexShrink:0,boxShadow:active?`0 0 8px ${col}`:"none"}}/>
                 <div style={{flex:1}}>
-                  <div style={{fontSize:11,fontWeight:600,color,display:"flex",gap:6,alignItems:"baseline"}}>
+                  <div style={{fontSize:11,fontWeight:600,color:col,display:"flex",gap:6,alignItems:"baseline"}}>
                     {lv}<span style={{color:"#9ca3af",fontWeight:400,fontSize:10}}>({range})</span>
                   </div>
                   <div style={{fontSize:10,color:"#6b7280",marginTop:1}}>{desc}</div>
