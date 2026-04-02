@@ -6,7 +6,7 @@ AgroWatch is an interactive web-based simulation system that models the spread o
 
 This tool is designed for **educational, research, and agricultural planning purposes**, enabling users to understand and predict pest propagation patterns in a controlled virtual environment.
 
----
+
 
 🚀 Features
 
@@ -70,7 +70,7 @@ This tool is designed for **educational, research, and agricultural planning pur
   * Hindi
   * Telugu
 
----
+
 
 🧠 Working Principle
 
@@ -98,7 +98,7 @@ The system is based on a **Cellular Automata model** where:
 
     * Early stage → Active spread → Crop death
 
----
+
 
 🏗️ Tech Stack
 
@@ -107,7 +107,6 @@ The system is based on a **Cellular Automata model** where:
 * **Styling:** Custom CSS (modern UI with gradients and animations)
 * **Visualization:** SVG-based charts
 
----
 
 🎯 Use Cases
 
@@ -116,7 +115,6 @@ The system is based on a **Cellular Automata model** where:
 * Smart farming and precision agriculture concepts
 * Hackathon and academic projects
 
----
 
 🕹️ How to Use
 
@@ -127,7 +125,7 @@ The system is based on a **Cellular Automata model** where:
 5. Click **RUN** to start simulation
 6. Monitor statistics, charts, and logs in real-time
 
----
+
 
 📊 Risk Classification
 
@@ -139,7 +137,7 @@ The system is based on a **Cellular Automata model** where:
 | 35–60%      | High       |
 | >60%        | Critical   |
 
----
+
 
 🔮 Future Enhancements
 
@@ -149,9 +147,9 @@ The system is based on a **Cellular Automata model** where:
 * Backend storage for simulation history
 * Advanced visualization dashboards
 
----
+
 👨‍💻 Author
 
 Developed as part of a hackathon project to demonstrate real-time pest spread modelling using computational techniques.
 
----
+
